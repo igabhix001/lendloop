@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #faf8f3;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f2efe7;
+  --color-border: #d8dfd9;
+  --color-border-strong: #68786e;
+  --color-ink: #17211b;
+  --color-ink-muted: #4c5951;
+  --color-forest: #1f4d36;
+  --color-forest-hover: #173c29;
+  --color-forest-deep: #132a1e;
+  --color-footer-ink: #f3f1ea;
+
+  --color-sage-bg: #e6f2ea;
+  --color-sage-ink: #194530;
+  --color-amber-bg: #fef3dc;
+  --color-amber-ink: #7c4308;
+  --color-rose-bg: #fbeaea;
+  --color-rose-ink: #8f1d2c;
+  --color-stone-bg: #eeece6;
+  --color-stone-ink: #3f4a44;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide scrollbars inside horizontal pill rails without disabling scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
