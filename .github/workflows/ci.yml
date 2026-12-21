@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Secret pattern scan
+        run: |
+          if grep -rnE "(sk_live_|sk_test_[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{20,}|N8N_ENCRYPTION_KEY=[0-9a-f]{16,}|CONVEX_TO_N8N_WEBHOOK_SECRET=[0-9a-f]{16,}|N8N_TO_CONVEX_WEBHOOK_SECRET=[0-9a-f]{16,})" src convex n8n docker tests 2>/dev/null; then
+            echo "Potential hardcoded secret detected!"
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit & backend tests
+        run: pnpm test
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_CONVEX_URL: https://placeholder.convex.cloud
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+          CLERK_SECRET_KEY: sk_test_ci_placeholder_not_real
+        run: pnpm build

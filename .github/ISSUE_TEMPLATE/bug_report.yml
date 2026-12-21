@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a defect in LendLoop
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the bug and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Public catalog / landing
+        - Listings
+        - Borrowing & approvals
+        - Returns & overdue custody
+        - Admin console
+        - n8n automation
+        - Security / auth
+        - Docs / CI
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Secret hygiene
+      options:
+        - label: I confirmed no secrets, JWTs, or real personal emails are pasted above.
+          required: true

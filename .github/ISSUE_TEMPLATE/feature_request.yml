@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a scoped enhancement to LendLoop
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Domain / security impact
+      description: Note any impact on Convex authorization, date/custody invariants, public data minimization, or HMAC workflows.
