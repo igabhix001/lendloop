@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck2, ListPlus, RotateCcw } from "lucide-react";
 import { PublicCatalogGrid } from "@/components/catalog/public-catalog-grid";
 import { PublicHeader } from "@/components/layout/public-header";
-import { LendLoopMark } from "@/components/tools/category-icon";
+import { LendLoopWordmark } from "@/components/tools/category-icon";
 import { Button } from "@/components/ui/button";
 
 const STEPS = [
@@ -129,12 +129,9 @@ export default function LandingPage() {
 
       <footer className="bg-[var(--color-forest-deep)] text-[var(--color-footer-ink)]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <LendLoopMark className="bg-[var(--color-forest)]" />
-            <div>
-              <p className="text-sm font-semibold">LendLoop</p>
-              <p className="text-xs opacity-80">Neighborhood sharing, zero clutter.</p>
-            </div>
+          <div className="flex items-center gap-3.5">
+            <LendLoopWordmark tone="dark" className="h-9" />
+            <p className="hidden text-xs opacity-80 sm:block">Neighborhood sharing, zero clutter.</p>
           </div>
           <p className="text-xs opacity-75">
             Built with Next.js, Clerk, Convex &amp; n8n.

@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useCurrentUser } from "@/components/layout/auth-ready-gate";
-import { LendLoopMark } from "@/components/tools/category-icon";
+import { LendLoopWordmark } from "@/components/tools/category-icon";
 import { ToolFormDialog } from "@/components/tools/tool-form-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -40,9 +40,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-canvas)]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link href="/tools" className="flex items-center gap-2.5 text-[var(--color-ink)]">
-              <LendLoopMark />
-              <span className="text-base font-semibold tracking-tight">LendLoop</span>
+            <Link href="/tools" className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-forest)]">
+              <LendLoopWordmark className="h-8 sm:h-9" />
             </Link>
 
             <nav aria-label="Workspace navigation" className="hidden items-center gap-1 md:flex">
