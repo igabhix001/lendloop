@@ -1,0 +1,265 @@
+{
+  "name": "Process LendLoop loan notification events",
+  "nodes": [
+    {
+      "id": "wfa-webhook-1",
+      "name": "Receive signed loan event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, 512],
+      "webhookId": "lendloop-request-event",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop-request-event",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": { "rawBody": true }
+      },
+      "notes": "Auth is enforced downstream via canonical HMAC-SHA256 v1 over exact raw body bytes."
+    },
+    {
+      "id": "wfa-hash-body-1",
+      "name": "SHA-256 raw body",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [224, 512],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "bodySha256Hex",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "wfa-hmac-1",
+      "name": "Compute expected HMAC v1",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [448, 432],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ ['v1', $('Receive signed loan event').item.json.headers?.['x-lendloop-timestamp'] || '', $('Receive signed loan event').item.json.headers?.['x-lendloop-request-id'] || '', 'POST', '/webhook/lendloop-request-event', $('SHA-256 raw body').item.json.bodySha256Hex].join('\\n') }}",
+        "dataPropertyName": "expectedMacHex",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "__SET_IN_N8N_UI_INBOUND_CRYPTO_CRED__",
+          "name": "LendLoop Inbound HMAC (Convex -> n8n)"
+        }
+      },
+      "notes": "Binds encrypted Crypto credential containing CONVEX_TO_N8N_WEBHOOK_SECRET. Zero secrets in workflow JSON."
+    },
+    {
+      "id": "wfa-verify-1",
+      "name": "Verify headers, skew and signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 368],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\nconst req = $('Receive signed loan event').item.json;\nconst headers = req.headers || {};\nconst version = String(headers['x-lendloop-version'] || '');\nconst ts = String(headers['x-lendloop-timestamp'] || '');\nconst reqId = String(headers['x-lendloop-request-id'] || '');\nconst sig = String(headers['x-lendloop-signature'] || '');\nconst expectedHex = String($('Compute expected HMAC v1').item.json.expectedMacHex || '');\nconst nowSec = Math.floor(Date.now() / 1000);\nlet error = null;\nif (version !== 'v1') error = 'INVALID_VERSION';\nelse if (!/^[1-9]\\d{9,11}$/.test(ts)) error = 'INVALID_TIMESTAMP';\nelse if (Math.abs(nowSec - Number(ts)) > 300) error = 'TIMESTAMP_EXPIRED';\nelse if (!/^[A-Za-z0-9_-]{16,64}$/.test(reqId)) error = 'INVALID_REQUEST_ID';\nelse if (!/^v1=[0-9a-f]{64}$/.test(sig)) error = 'INVALID_SIGNATURE_FORMAT';\nelse if (!/^[0-9a-f]{64}$/.test(expectedHex)) error = 'MISSING_EXPECTED_HMAC';\nelse {\n  const a = Buffer.from(sig.slice(3), 'hex');\n  const b = Buffer.from(expectedHex, 'hex');\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) error = 'INVALID_SIGNATURE';\n}\nconst body = req.body || {};\nconst hasFields =\n  typeof body.eventId === 'string' && body.eventId.trim().length >= 6 &&\n  typeof body.loanId === 'string' && body.loanId.trim().length >= 4 &&\n  typeof body.eventType === 'string' && body.eventType.trim().length >= 4 &&\n  typeof body.recipientRef === 'string' && body.recipientRef.trim().length >= 4 &&\n  typeof body.toolName === 'string' && body.toolName.trim().length >= 1 &&\n  typeof body.startDate === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.startDate) &&\n  typeof body.endDate === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.endDate);\nif (!error && !hasFields) error = 'VALIDATION_ERROR';\nreturn {\n  json: {\n    valid: !error,\n    statusCode: error === 'VALIDATION_ERROR' ? 400 : error ? 401 : 200,\n    error,\n    eventId: body.eventId,\n    loanId: body.loanId,\n    eventType: body.eventType,\n    recipientRef: body.recipientRef,\n    recipientRole: body.recipientRole,\n    toolName: body.toolName,\n    startDate: body.startDate,\n    endDate: body.endDate,\n  },\n};"
+      },
+      "notes": "Requires Node crypto.timingSafeEqual for constant-time HMAC verification and +/-300s replay window check."
+    },
+    {
+      "id": "wfa-if-1",
+      "name": "Signature valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [896, 288],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "id": "sig-ok",
+              "leftValue": "={{ $('Verify headers, skew and signature').item.json.valid }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "wfa-prep-record-1",
+      "name": "Prepare outbound record payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 192],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\nconst v = $('Verify headers, skew and signature').item.json;\nconst ts = String(Math.floor(Date.now() / 1000));\nconst requestId = 'req_' + crypto.randomUUID().replace(/-/g, '');\nconst summary = (v.eventType + ': ' + v.toolName + ' (' + v.startDate + ' to ' + v.endDate + ')').slice(0, 160);\nconst rawBody = JSON.stringify({\n  eventId: v.eventId,\n  loanId: v.loanId,\n  eventType: v.eventType,\n  recipientRef: v.recipientRef,\n  summary,\n});\nconst bodySha256Hex = crypto.createHash('sha256').update(rawBody, 'utf8').digest('hex');\nconst canonical = ['v1', ts, requestId, 'POST', '/api/n8n/notification-record', bodySha256Hex].join('\\n');\nreturn { json: { eventId: v.eventId, ts, requestId, rawBody, canonical } };"
+      },
+      "notes": "Serializes raw JSON once and computes SHA-256 + canonical string so signed bytes equal sent HTTP body bytes."
+    },
+    {
+      "id": "wfa-sign-out-1",
+      "name": "Sign outbound HMAC v1",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [1344, 128],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $('Prepare outbound record payload').item.json.canonical }}",
+        "dataPropertyName": "outboundMacHex",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "__SET_IN_N8N_UI_OUTBOUND_CRYPTO_CRED__",
+          "name": "LendLoop Outbound HMAC (n8n -> Convex)"
+        }
+      },
+      "notes": "Binds encrypted Crypto credential containing N8N_TO_CONVEX_WEBHOOK_SECRET."
+    },
+    {
+      "id": "wfa-http-record-1",
+      "name": "Record notification in Convex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1568, 48],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/notification-record",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" },
+            { "name": "x-lendloop-version", "value": "v1" },
+            { "name": "x-lendloop-timestamp", "value": "={{ $('Prepare outbound record payload').item.json.ts }}" },
+            { "name": "x-lendloop-request-id", "value": "={{ $('Prepare outbound record payload').item.json.requestId }}" },
+            { "name": "x-lendloop-signature", "value": "={{ 'v1=' + $('Sign outbound HMAC v1').item.json.outboundMacHex }}" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('Prepare outbound record payload').item.json.rawBody }}",
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 10000
+        }
+      },
+      "notes": "Atomic idempotent Convex write provides single source of truth before synchronous 200 completion ack."
+    },
+    {
+      "id": "wfa-resp-ok-1",
+      "name": "Respond 200 completed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1792, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'completed', eventId: $('Prepare outbound record payload').item.json.eventId, notificationId: $('Record notification in Convex').item.json.notificationId ?? null, duplicate: Boolean($('Record notification in Convex').item.json.duplicate) }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json" }] }
+        }
+      }
+    },
+    {
+      "id": "wfa-resp-401-1",
+      "name": "Respond 4xx invalid request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1120, 416],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $('Verify headers, skew and signature').item.json.error || 'unauthorized', message: 'Request rejected by signature or schema validation.' }) }}",
+        "options": {
+          "responseCode": "={{ $('Verify headers, skew and signature').item.json.statusCode || 401 }}",
+          "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json" }] }
+        }
+      }
+    },
+    {
+      "id": "wfa-resp-err-1",
+      "name": "Respond 502 processing error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1792, 512],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'notification_record_failed', message: 'Failed to verify or record notification.' }) }}",
+        "options": {
+          "responseCode": 502,
+          "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json" }] }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive signed loan event": { "main": [[{ "node": "SHA-256 raw body", "type": "main", "index": 0 }]] },
+    "SHA-256 raw body": {
+      "main": [
+        [{ "node": "Compute expected HMAC v1", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Compute expected HMAC v1": {
+      "main": [
+        [{ "node": "Verify headers, skew and signature", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Verify headers, skew and signature": {
+      "main": [
+        [{ "node": "Signature valid", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Signature valid": {
+      "main": [
+        [{ "node": "Prepare outbound record payload", "type": "main", "index": 0 }],
+        [{ "node": "Respond 4xx invalid request", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare outbound record payload": {
+      "main": [
+        [{ "node": "Sign outbound HMAC v1", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Sign outbound HMAC v1": {
+      "main": [
+        [{ "node": "Record notification in Convex", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    },
+    "Record notification in Convex": {
+      "main": [
+        [{ "node": "Respond 200 completed", "type": "main", "index": 0 }],
+        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "timezone": "UTC",
+    "errorWorkflow": "__SET_TO_PUBLISHED_WORKFLOW_C_ID__"
+  },
+  "tags": [{ "name": "lendloop" }, { "name": "notifications" }]
+}

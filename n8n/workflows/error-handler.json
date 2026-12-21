@@ -1,0 +1,71 @@
+{
+  "name": "Handle LendLoop workflow errors",
+  "nodes": [
+    {
+      "id": "err-trigger-1",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "err-sanitize-1",
+      "name": "Sanitize diagnostic context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [224, 0],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "wf-name",
+              "name": "workflowName",
+              "value": "={{ $('On workflow error').item.json.workflow?.name ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "exec-id",
+              "name": "executionId",
+              "value": "={{ String($('On workflow error').item.json.execution?.id ?? 'unknown') }}",
+              "type": "string"
+            },
+            {
+              "id": "last-node",
+              "name": "lastNode",
+              "value": "={{ $('On workflow error').item.json.execution?.lastNodeExecuted ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-summary",
+              "name": "errorSummary",
+              "value": "={{ String($('On workflow error').item.json.execution?.error?.message ?? 'Unhandled workflow error').replace(/[\\r\\n]+/g, ' ').slice(0, 240) }}",
+              "type": "string"
+            },
+            {
+              "id": "recorded-at",
+              "name": "recordedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "Whitelists safe operational metadata and drops stacks, request bodies, headers, signatures, and secrets."
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [[{ "node": "Sanitize diagnostic context", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "UTC"
+  },
+  "tags": [{ "name": "lendloop" }, { "name": "error-handler" }]
+}

@@ -1,0 +1,26 @@
+# Restricted public-facing webhook proxy for LendLoop n8n integration.
+# Point ngrok at port 8080 (THIS proxy), NEVER directly at n8n (:5678).
+# Exposes ONLY signed LendLoop webhook POST paths; blocks editor, API, REST, and MCP routes.
+:8080 {
+	request_body {
+		max_size 64KiB
+	}
+
+	@allowed_webhooks {
+		method POST
+		path /webhook/lendloop-request-event /webhook/lendloop-spike-echo
+	}
+
+	handle @allowed_webhooks {
+		reverse_proxy n8n:5678 {
+			header_up -X-Forwarded-For
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		respond "{\"error\":\"forbidden\"}" 403 {
+			close
+		}
+	}
+}

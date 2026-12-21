@@ -1,0 +1,262 @@
+{
+  "name": "Send LendLoop daily overdue reminders",
+  "nodes": [
+    {
+      "id": "wfb-sched-1",
+      "name": "Daily overdue schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "days", "daysInterval": 1, "triggerAtHour": 9, "triggerAtMinute": 0 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wfb-prep-list-1",
+      "name": "Prepare overdue list request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\nconst ts = String(Math.floor(Date.now() / 1000));\nconst requestId = 'req_' + crypto.randomUUID().replace(/-/g, '');\nconst rawBody = JSON.stringify({ cursor: null, limit: 100 });\nconst bodySha256Hex = crypto.createHash('sha256').update(rawBody, 'utf8').digest('hex');\nconst canonical = ['v1', ts, requestId, 'POST', '/api/n8n/overdue-loans', bodySha256Hex].join('\\n');\nreturn { json: { ts, requestId, rawBody, canonical } };"
+      },
+      "notes": "Serializes body once and computes SHA-256 + canonical string so signed bytes equal sent HTTP body bytes. Limit 100/run; add cursor loop above 100 active overdue loans."
+    },
+    {
+      "id": "wfb-sign-list-1",
+      "name": "Sign overdue list HMAC v1",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [448, 0],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $('Prepare overdue list request').item.json.canonical }}",
+        "dataPropertyName": "macHex",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "__SET_IN_N8N_UI_OUTBOUND_CRYPTO_CRED__",
+          "name": "LendLoop Outbound HMAC (n8n -> Convex)"
+        }
+      },
+      "notes": "Binds encrypted Crypto credential containing N8N_TO_CONVEX_WEBHOOK_SECRET."
+    },
+    {
+      "id": "wfb-fetch-1",
+      "name": "Fetch overdue loans",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [672, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/overdue-loans",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" },
+            { "name": "x-lendloop-version", "value": "v1" },
+            { "name": "x-lendloop-timestamp", "value": "={{ $('Prepare overdue list request').item.json.ts }}" },
+            { "name": "x-lendloop-request-id", "value": "={{ $('Prepare overdue list request').item.json.requestId }}" },
+            { "name": "x-lendloop-signature", "value": "={{ 'v1=' + $('Sign overdue list HMAC v1').item.json.macHex }}" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('Prepare overdue list request').item.json.rawBody }}",
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "wfb-expand-1",
+      "name": "Expand overdue items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\nconst items = $('Fetch overdue loans').first().json.items || [];\nreturn items.map((loan) => {\n  const ts = String(Math.floor(Date.now() / 1000));\n  const requestId = 'req_' + crypto.randomUUID().replace(/-/g, '');\n  const rawBody = JSON.stringify({ loanId: loan.loanId, n8nExecutionId: 'n8n_' + $execution.id });\n  const bodySha256Hex = crypto.createHash('sha256').update(rawBody, 'utf8').digest('hex');\n  const canonical = ['v1', ts, requestId, 'POST', '/api/n8n/reminder-claim', bodySha256Hex].join('\\n');\n  return { json: { loanId: loan.loanId, ts, requestId, rawBody, canonical } };\n});"
+      },
+      "notes": "Splits wrapped items[] list and signs each claim request atomically. Returns 0 items when no loans are overdue, terminating cleanly."
+    },
+    {
+      "id": "wfb-sign-claim-1",
+      "name": "Sign claim HMAC v1",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [1120, 0],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $('Expand overdue items').item.json.canonical }}",
+        "dataPropertyName": "claimMacHex",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "__SET_IN_N8N_UI_OUTBOUND_CRYPTO_CRED__",
+          "name": "LendLoop Outbound HMAC (n8n -> Convex)"
+        }
+      }
+    },
+    {
+      "id": "wfb-claim-1",
+      "name": "Claim reminder atomically",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1344, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/reminder-claim",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" },
+            { "name": "x-lendloop-version", "value": "v1" },
+            { "name": "x-lendloop-timestamp", "value": "={{ $('Expand overdue items').item.json.ts }}" },
+            { "name": "x-lendloop-request-id", "value": "={{ $('Expand overdue items').item.json.requestId }}" },
+            { "name": "x-lendloop-signature", "value": "={{ 'v1=' + $('Sign claim HMAC v1').item.json.claimMacHex }}" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('Expand overdue items').item.json.rawBody }}",
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "wfb-if-claimed-1",
+      "name": "Claim won",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [1568, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "id": "claim-won",
+              "leftValue": "={{ $('Claim reminder atomically').item.json.claimed }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "wfb-prep-result-1",
+      "name": "Prepare reminder result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1792, 0],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const crypto = require('crypto');\nconst c = $('Claim reminder atomically').item.json;\nconst loanId = $('Expand overdue items').item.json.loanId;\nconst ts = String(Math.floor(Date.now() / 1000));\nconst requestId = 'req_' + crypto.randomUUID().replace(/-/g, '');\nconst rawBody = JSON.stringify({\n  reminderId: c.reminderId,\n  loanId,\n  claimToken: c.claimToken,\n  status: 'sent',\n  n8nExecutionId: 'n8n_' + $execution.id,\n});\nconst bodySha256Hex = crypto.createHash('sha256').update(rawBody, 'utf8').digest('hex');\nconst canonical = ['v1', ts, requestId, 'POST', '/api/n8n/reminder-result', bodySha256Hex].join('\\n');\nreturn { json: { ts, requestId, rawBody, canonical } };"
+      },
+      "notes": "Mock notification mode: swap in Email/Slack credentialed node before sending real borrower messages."
+    },
+    {
+      "id": "wfb-sign-res-1",
+      "name": "Sign result HMAC v1",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [2016, 0],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "value": "={{ $('Prepare reminder result').item.json.canonical }}",
+        "dataPropertyName": "resMacHex",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "__SET_IN_N8N_UI_OUTBOUND_CRYPTO_CRED__",
+          "name": "LendLoop Outbound HMAC (n8n -> Convex)"
+        }
+      }
+    },
+    {
+      "id": "wfb-writeback-1",
+      "name": "Write reminder result to Convex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [2240, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/reminder-result",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" },
+            { "name": "x-lendloop-version", "value": "v1" },
+            { "name": "x-lendloop-timestamp", "value": "={{ $('Prepare reminder result').item.json.ts }}" },
+            { "name": "x-lendloop-request-id", "value": "={{ $('Prepare reminder result').item.json.requestId }}" },
+            { "name": "x-lendloop-signature", "value": "={{ 'v1=' + $('Sign result HMAC v1').item.json.resMacHex }}" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('Prepare reminder result').item.json.rawBody }}",
+        "options": {
+          "redirect": { "redirect": { "followRedirects": false } },
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily overdue schedule": { "main": [[{ "node": "Prepare overdue list request", "type": "main", "index": 0 }]] },
+    "Prepare overdue list request": { "main": [[{ "node": "Sign overdue list HMAC v1", "type": "main", "index": 0 }]] },
+    "Sign overdue list HMAC v1": { "main": [[{ "node": "Fetch overdue loans", "type": "main", "index": 0 }]] },
+    "Fetch overdue loans": { "main": [[{ "node": "Expand overdue items", "type": "main", "index": 0 }]] },
+    "Expand overdue items": { "main": [[{ "node": "Sign claim HMAC v1", "type": "main", "index": 0 }]] },
+    "Sign claim HMAC v1": { "main": [[{ "node": "Claim reminder atomically", "type": "main", "index": 0 }]] },
+    "Claim reminder atomically": { "main": [[{ "node": "Claim won", "type": "main", "index": 0 }]] },
+    "Claim won": { "main": [[{ "node": "Prepare reminder result", "type": "main", "index": 0 }], []] },
+    "Prepare reminder result": { "main": [[{ "node": "Sign result HMAC v1", "type": "main", "index": 0 }]] },
+    "Sign result HMAC v1": { "main": [[{ "node": "Write reminder result to Convex", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "timezone": "UTC",
+    "errorWorkflow": "__SET_TO_PUBLISHED_WORKFLOW_C_ID__"
+  },
+  "tags": [{ "name": "lendloop" }, { "name": "reminders" }]
+}
