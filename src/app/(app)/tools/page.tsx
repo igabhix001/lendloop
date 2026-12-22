@@ -246,7 +246,7 @@ export default function BrowseToolsPage() {
             >
               <SpotlightCard className="editorial-card flex h-full flex-col justify-between gap-4 rounded-2xl p-4 hover:-translate-y-0.5">
                 <div className="space-y-3.5">
-                  <ToolCategoryArtwork category={tool.category} />
+                  <ToolCategoryArtwork category={tool.category} name={tool.name} />
 
                   <div className="min-w-0">
                     <h2 className="truncate text-[0.96rem] font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
