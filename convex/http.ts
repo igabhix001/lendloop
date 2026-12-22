@@ -18,45 +18,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-// Temporary spike endpoint retained strictly until live bidirectional n8n round-trip completes.
-const SPIKE_PATH = "/api/n8n/spike-echo";
-http.route({
-  path: SPIKE_PATH,
-  method: "POST",
-  handler: httpAction(async (ctx, request) => {
-    const verification = await verifySignedPostRequest({
-      request,
-      secret: process.env.N8N_TO_CONVEX_WEBHOOK_SECRET,
-      expectedPath: SPIKE_PATH,
-    });
-    if (!verification.ok) {
-      return jsonResponse({ error: verification.code }, verification.status);
-    }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(verification.rawBodyText);
-    } catch {
-      return jsonResponse({ error: "INVALID_JSON" }, 400);
-    }
-    const obj = asRecord(parsed);
-    const eventId = typeof obj?.eventId === "string" ? obj.eventId.trim() : "";
-    const summary = typeof obj?.summary === "string" ? obj.summary.trim() : "";
-    if (eventId.length < 4 || eventId.length > 100 || summary.length < 1 || summary.length > 120) {
-      return jsonResponse({ error: "VALIDATION_ERROR" }, 400);
-    }
-    const result = await ctx.runMutation(internal.spike.recordSignedSpikeEvent, {
-      requestId: verification.requestId,
-      eventId,
-      summary,
-      nowMs: Date.now(),
-    });
-    if (result.replayed) {
-      return jsonResponse({ error: "REPLAY_DETECTED", eventId: result.eventId }, 409);
-    }
-    return jsonResponse({ ok: true, eventId: result.eventId, duplicate: result.duplicate }, 200);
-  }),
-});
-
 // Workflow A atomic idempotent mock-notification recording endpoint.
 const NOTIF_RECORD_PATH = "/api/n8n/notification-record";
 http.route({
@@ -267,8 +228,13 @@ http.route({
 
     if (
       reminderId.length < 4 ||
+      reminderId.length > 100 ||
       loanId.length < 4 ||
+      loanId.length > 100 ||
       claimToken.length < 16 ||
+      claimToken.length > 128 ||
+      (n8nExecutionId !== undefined && n8nExecutionId.length > 100) ||
+      (error !== undefined && error.length > 300) ||
       (status !== "sent" && status !== "failed")
     ) {
       return jsonResponse({ error: "VALIDATION_ERROR" }, 400);

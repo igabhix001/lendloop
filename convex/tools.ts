@@ -82,8 +82,8 @@ export const listPublicAvailable = query({
 /**
  * Authenticated tool catalog with live availability status, future booked windows,
  * owner display name, and Trusted Lender badge.
- * Privacy note: suppresses currentReturnDate when overdue for unrelated neighbors so
- * overdue custody status cannot be inferred by non-participants.
+ * Privacy note: suppresses currentReturnDate and hasOverdueBlock when overdue for
+ * unrelated neighbors so overdue custody status cannot be inferred by non-participants.
  */
 export const listAuthenticated = query({
   args: {
@@ -160,7 +160,7 @@ export const listAuthenticated = query({
         availabilityStatus: custody.hasActive
           ? ("currently_lent" as const)
           : ("available" as const),
-        hasOverdueBlock: custody.hasOverdue,
+        hasOverdueBlock: custody.hasOverdue && isParticipant,
         currentReturnDate,
         isParticipantOverdue: custody.hasOverdue && isParticipant,
         bookedWindows: custody.bookedWindows,

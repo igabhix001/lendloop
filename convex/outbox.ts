@@ -359,6 +359,24 @@ export const recordNotificationIdempotent = internalMutation({
       };
     }
 
+    let expectedRecipientRef: string | undefined;
+    try {
+      const payload = JSON.parse(outbox.payloadJson) as { recipientRef?: unknown };
+      if (typeof payload.recipientRef === "string") {
+        expectedRecipientRef = payload.recipientRef;
+      }
+    } catch {
+      expectedRecipientRef = undefined;
+    }
+    if (!expectedRecipientRef || expectedRecipientRef !== args.recipientRef) {
+      return {
+        replayed: false,
+        invalidReference: true,
+        duplicate: false,
+        eventId: args.eventId,
+      };
+    }
+
     const dedupeKey = `wfA:${args.eventId}`;
     const existingLog = await ctx.db
       .query("notificationLogs")

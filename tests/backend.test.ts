@@ -110,15 +110,17 @@ describe("LendLoop backend invariants (convex-test)", () => {
     // Overdue loan keeps tool HIDDEN from public catalog!
     expect(await t.query(api.tools.listPublicAvailable, {})).toEqual([]);
 
-    // Non-participant neighbor sees currently_lent WITHOUT overdue return date or overdue flag!
+    // Non-participant neighbor sees currently_lent WITHOUT overdue return date or overdue flags!
     const otherView = await other.query(api.tools.listAuthenticated, {});
     expect(otherView.items[0]!.availabilityStatus).toBe("currently_lent");
     expect(otherView.items[0]!.currentReturnDate).toBeUndefined();
     expect(otherView.items[0]!.isParticipantOverdue).toBe(false);
+    expect(otherView.items[0]!.hasOverdueBlock).toBe(false);
 
-    // Owner/borrower/admin DO see overdue indicator & endDate.
+    // Owner/borrower/admin DO see overdue indicator, block flag & endDate.
     const ownerView = await owner.query(api.tools.listAuthenticated, {});
     expect(ownerView.items[0]!.isParticipantOverdue).toBe(true);
+    expect(ownerView.items[0]!.hasOverdueBlock).toBe(true);
     expect(ownerView.items[0]!.currentReturnDate).toBe(addCalendarDays(TODAY, 1));
   });
 
