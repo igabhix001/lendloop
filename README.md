@@ -1,4 +1,6 @@
-# LendLoop
+<p>
+  <img src="logo.svg" alt="LendLoop" width="220" />
+</p>
 
 > *Borrow what you need. Lend what you don't.*
 
