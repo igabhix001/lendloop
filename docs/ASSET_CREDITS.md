@@ -8,13 +8,13 @@ All visual assets bundled in this repository are **100% original or MIT-licensed
 
 Created specifically for LendLoop's warm organic design system (`#F8F6EF` ivory, `#DCE8D6` sage, `#173F35` forest, `#EBC76B` honey wood) using Antigravity's built-in `image-generator` tool (`2026-12-22`). No watermarks, text, trademarks, or recognizable real-world brand logos appear in any frame.
 
-| File | Aspect | Usage | Creator / Source | License | Modifications |
+| File | Dims / Size | Usage | Creator / Source | License | Modifications |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `public/images/hero-workshop.jpg` | `4:3` | `/` editorial hero + `/sign-up` brand panel | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset; free for repo evaluation | Optimized at serve time by Next.js `<Image>` (AVIF/WebP responsive `srcset`) |
-| `public/images/community-handoff.jpg` | `4:3` | `/` community handoff narrative + `/sign-in` brand panel | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset; free for repo evaluation | Optimized at serve time by Next.js `<Image>` |
-| `public/images/story-repair.jpg` | `16:9` | `/` category scene: *Workshop & repair* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset; free for repo evaluation | Cropped `aspect-[16/10]` via CSS `object-cover`; Next.js `<Image>` |
-| `public/images/story-garden.jpg` | `16:9` | `/` category scene: *Garden & outdoors* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset; free for repo evaluation | Cropped `aspect-[16/10]` via CSS `object-cover`; Next.js `<Image>` |
-| `public/images/story-kitchen.jpg` | `16:9` | `/` category scene: *Kitchen & gatherings* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset; free for repo evaluation | Cropped `aspect-[16/10]` via CSS `object-cover`; Next.js `<Image>` |
+| `public/images/hero-workshop.webp` | `1152×864` (`62 KB`, `-90%`) | `/` editorial hero + `/sign-up` brand panel | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset | Resized & compressed to WebP (`q=78`) via Pillow; served AVIF/WebP via Next.js `<Image>` |
+| `public/images/community-handoff.webp` | `1120×840` (`124 KB`, `-85%`) | `/` community handoff narrative + `/sign-in` brand panel | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset | Resized & compressed to WebP (`q=78`) via Pillow |
+| `public/images/story-repair.webp` | `960×540` (`45 KB`, `-94%`) | `/` accordion scene: *Workshop & repair* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset | Resized & compressed to WebP (`q=76`) via Pillow |
+| `public/images/story-garden.webp` | `960×540` (`75 KB`, `-91%`) | `/` accordion scene: *Garden & outdoors* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset | Resized & compressed to WebP (`q=76`) via Pillow |
+| `public/images/story-kitchen.webp` | `960×540` (`28 KB`, `-95%`) | `/` accordion scene: *Kitchen & gatherings* | LendLoop (generated via Antigravity `image-generator`) | Project-owned / original asset | Resized & compressed to WebP (`q=76`) via Pillow |
 
 ## 2. Brand Marks & Original Vector Tool Illustrations
 

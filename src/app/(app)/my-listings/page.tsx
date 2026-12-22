@@ -125,7 +125,7 @@ export default function MyListingsPage() {
               className="flex flex-col gap-4 p-4 transition-colors hover:bg-[var(--color-surface-subtle)]/40 sm:flex-row sm:items-center sm:justify-between sm:p-5"
             >
               <div className="flex min-w-0 items-start gap-3.5">
-                <CategoryIconTile category={tool.category} />
+                <CategoryIconTile category={tool.category} name={tool.name} />
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="truncate text-[0.95rem] font-semibold text-[var(--color-ink)]">

@@ -1,27 +1,16 @@
 import {
-  Car,
-  Flame,
+  CalendarDays,
+  CookingPot,
+  Drill,
   Hammer,
-  PartyPopper,
-  Sprout,
+  Scissors,
+  Table,
   Tent,
+  Toolbox,
   Wrench,
-  Zap,
-  type LucideIcon,
 } from "lucide-react";
 import type { ToolCategory } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_ICONS: Record<ToolCategory, LucideIcon> = {
-  power_tools: Zap,
-  garden: Sprout,
-  kitchen: Flame,
-  camping: Tent,
-  hand_tools: Hammer,
-  automotive: Car,
-  events: PartyPopper,
-  other: Wrench,
-};
 
 const CATEGORY_TINTS: Record<ToolCategory, string> = {
   power_tools: "bg-[#e3ede0] text-[#173f35] border-[#c6dac2]",
@@ -33,6 +22,60 @@ const CATEGORY_TINTS: Record<ToolCategory, string> = {
   events: "bg-[#fbf1d9] text-[#6f4a07] border-[#ead7a6]",
   other: "bg-[#eef0ea] text-[#3e4842] border-[#d3d9d0]",
 };
+
+/**
+ * Selects an accurate Lucide icon strictly from public { category, name }
+ * fields (zero extra data needed) so tools like Torque Wrench, Dutch Oven,
+ * Folding Table, Hedge Shears, and Cordless Drill show unmistakable icons.
+ */
+function renderToolIcon(category: ToolCategory, name: string | undefined, className: string) {
+  const n = name?.toLowerCase() ?? "";
+  if (n.includes("drill") || n.includes("jigsaw") || n.includes("saw") || n.includes("sander")) {
+    return <Drill className={className} />;
+  }
+  if (n.includes("wrench") || n.includes("ratchet")) {
+    return <Wrench className={className} />;
+  }
+  if (n.includes("socket") || n.includes("hex") || n.includes("kit")) {
+    return <Toolbox className={className} />;
+  }
+  if (n.includes("shear") || n.includes("trimmer") || n.includes("prun") || n.includes("clip")) {
+    return <Scissors className={className} />;
+  }
+  if (n.includes("oven") || n.includes("pot") || n.includes("pan") || n.includes("cook")) {
+    return <CookingPot className={className} />;
+  }
+  if (n.includes("tent") || n.includes("camp") || n.includes("tarp")) {
+    return <Tent className={className} />;
+  }
+  if (n.includes("table") || n.includes("bench") || n.includes("desk")) {
+    return <Table className={className} />;
+  }
+  if (n.includes("chair") || n.includes("event") || n.includes("party")) {
+    return <CalendarDays className={className} />;
+  }
+  if (n.includes("hammer") || n.includes("mallet")) {
+    return <Hammer className={className} />;
+  }
+  switch (category) {
+    case "power_tools":
+      return <Drill className={className} />;
+    case "garden":
+      return <Scissors className={className} />;
+    case "kitchen":
+      return <CookingPot className={className} />;
+    case "camping":
+      return <Tent className={className} />;
+    case "hand_tools":
+      return <Toolbox className={className} />;
+    case "automotive":
+      return <Wrench className={className} />;
+    case "events":
+      return <Table className={className} />;
+    default:
+      return <Hammer className={className} />;
+  }
+}
 
 /**
  * Renders the user's exact LendLoop offset-placard logo.svg geometry,
@@ -106,12 +149,14 @@ export function LendLoopMark({ className }: { className?: string }) {
 
 export function CategoryIconTile({
   category,
+  name,
   size = "md",
 }: {
   category: ToolCategory;
+  name?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const Icon = CATEGORY_ICONS[category];
+  const iconClass = size === "sm" ? "h-4 w-4" : size === "lg" ? "h-5.5 w-5.5" : "h-5 w-5";
   return (
     <span
       aria-hidden="true"
@@ -121,7 +166,7 @@ export function CategoryIconTile({
         size === "sm" ? "h-9 w-9" : size === "lg" ? "h-12 w-12" : "h-11 w-11",
       )}
     >
-      <Icon className={size === "sm" ? "h-4 w-4" : size === "lg" ? "h-5.5 w-5.5" : "h-5 w-5"} />
+      {renderToolIcon(category, name, iconClass)}
     </span>
   );
 }

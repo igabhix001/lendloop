@@ -11,7 +11,7 @@ export default function SignInPage() {
       {/* Editorial brand panel (desktop) */}
       <div className="relative hidden overflow-hidden bg-[var(--color-forest-deep)] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
         <Image
-          src="/images/community-handoff.jpg"
+          src="/images/community-handoff.webp"
           alt="Neighbors handing off a wooden crate of garden tools on a sunlit porch"
           fill
           priority

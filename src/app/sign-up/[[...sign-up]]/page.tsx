@@ -11,7 +11,7 @@ export default function SignUpPage() {
       {/* Editorial brand panel (desktop) */}
       <div className="relative hidden overflow-hidden bg-[var(--color-forest-deep)] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
         <Image
-          src="/images/hero-workshop.jpg"
+          src="/images/hero-workshop.webp"
           alt="Sunlit home workshop workbench with neatly arranged tools"
           fill
           priority

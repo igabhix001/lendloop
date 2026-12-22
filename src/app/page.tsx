@@ -29,19 +29,19 @@ import { EditorialAccordionGallery } from "@/components/ui/editorial-accordion-g
 
 const EDITORIAL_STORIES = [
   {
-    src: "/images/story-repair.jpg",
+    src: "/images/story-repair.webp",
     alt: "Socket wrench, brass calipers, sanding block, and pencil on an oak tabletop",
     label: "Workshop & repair",
     caption: "Drills, sanders, hex sets, and torque wrenches for weekend projects.",
   },
   {
-    src: "/images/story-garden.jpg",
+    src: "/images/story-garden.webp",
     alt: "Steel hedge shears, rolled canvas tent pack, and terracotta pots on a sunlit cedar bench",
     label: "Garden & outdoors",
     caption: "Hedge shears, pressure washers, and tents ready for sunny weekends.",
   },
   {
-    src: "/images/story-kitchen.jpg",
+    src: "/images/story-kitchen.webp",
     alt: "Matte forest-green cast-iron Dutch oven with wooden spoons on a sunlit dining table",
     label: "Kitchen & gatherings",
     caption: "Dutch ovens and folding tables you only reach for a few times a year.",
@@ -164,10 +164,11 @@ export default function LandingPage() {
                 <div className="relative overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface-warm)] shadow-[var(--shadow-elevated)]">
                   <div className="relative aspect-[4/3] w-full">
                     <Image
-                      src="/images/hero-workshop.jpg"
+                      src="/images/hero-workshop.webp"
                       alt="Sunlit home workshop workbench with a forest-green pegboard holding a cordless drill, wooden mallet, level, hex set, and canvas apron"
                       fill
                       priority
+                      fetchPriority="high"
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-cover"
                     />
@@ -259,7 +260,7 @@ export default function LandingPage() {
               <div className="overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface-warm)] shadow-[var(--shadow-soft)]">
                 <div className="relative aspect-[4/3] w-full">
                   <Image
-                    src="/images/community-handoff.jpg"
+                    src="/images/community-handoff.webp"
                     alt="Two smiling neighbors passing a wooden crate of garden shears and canvas gloves on a sunlit porch"
                     fill
                     loading="eager"
