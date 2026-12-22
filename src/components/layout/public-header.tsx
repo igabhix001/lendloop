@@ -5,16 +5,41 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LendLoopWordmark } from "@/components/tools/category-icon";
 import { Button } from "@/components/ui/button";
+import { ScrollProgressRule } from "@/components/ui/crafted-primitives";
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-canvas)]/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-forest)]">
-          <LendLoopWordmark className="h-9 sm:h-10" />
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border)]/80 bg-[var(--color-canvas)]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="inline-flex shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-forest)]"
+        >
+          <LendLoopWordmark className="h-7 sm:h-9" />
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-3">
+        <nav aria-label="Page sections" className="hidden items-center gap-6 md:flex">
+          <a
+            href="#available-tools"
+            className="text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+          >
+            Available tools
+          </a>
+          <a
+            href="#categories"
+            className="text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+          >
+            Categories
+          </a>
+          <a
+            href="#how-it-works"
+            className="text-sm font-medium text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+          >
+            How it works
+          </a>
+        </nav>
+
+        <div className="flex items-center gap-3">
           <Show when="signed-out">
             <Button asChild size="sm">
               <Link href="/sign-in">
@@ -31,8 +56,9 @@ export function PublicHeader() {
             </Button>
             <UserButton />
           </Show>
-        </nav>
+        </div>
       </div>
+      <ScrollProgressRule />
     </header>
   );
 }
