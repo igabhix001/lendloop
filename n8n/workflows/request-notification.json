@@ -134,9 +134,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [1568, 48],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
+      "retryOnFail": false,
       "onError": "continueErrorOutput",
       "parameters": {
         "method": "POST",
@@ -195,7 +193,7 @@
     },
     {
       "id": "wfa-resp-err-1",
-      "name": "Respond 502 processing error",
+      "name": "Respond 500 processing error",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [1792, 512],
@@ -203,7 +201,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ error: 'notification_record_failed', message: 'Failed to verify or record notification.' }) }}",
         "options": {
-          "responseCode": 502,
+          "responseCode": 500,
           "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json" }] }
         }
       }
@@ -214,19 +212,19 @@
     "SHA-256 raw body": {
       "main": [
         [{ "node": "Compute expected HMAC v1", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     },
     "Compute expected HMAC v1": {
       "main": [
         [{ "node": "Verify headers, skew and signature", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     },
     "Verify headers, skew and signature": {
       "main": [
         [{ "node": "Signature valid", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     },
     "Signature valid": {
@@ -238,19 +236,19 @@
     "Prepare outbound record payload": {
       "main": [
         [{ "node": "Sign outbound HMAC v1", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     },
     "Sign outbound HMAC v1": {
       "main": [
         [{ "node": "Record notification in Convex", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     },
     "Record notification in Convex": {
       "main": [
         [{ "node": "Respond 200 completed", "type": "main", "index": 0 }],
-        [{ "node": "Respond 502 processing error", "type": "main", "index": 0 }]
+        [{ "node": "Respond 500 processing error", "type": "main", "index": 0 }]
       ]
     }
   },

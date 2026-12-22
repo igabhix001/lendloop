@@ -56,9 +56,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [672, 0],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
+      "retryOnFail": false,
       "parameters": {
         "method": "POST",
         "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/overdue-loans",
@@ -123,9 +121,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [1344, 0],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
+      "retryOnFail": false,
       "parameters": {
         "method": "POST",
         "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/reminder-claim",
@@ -211,9 +207,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [2240, 0],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
+      "retryOnFail": false,
       "parameters": {
         "method": "POST",
         "url": "https://<YOUR_CONVEX_DEPLOYMENT>.convex.site/api/n8n/reminder-result",

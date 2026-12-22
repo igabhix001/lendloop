@@ -2,7 +2,7 @@
 
 > *Borrow what you need. Lend what you don't.*
 
-LendLoop is a neighborhood tool-lending board built with **Next.js 16 (App Router)**, **React 19**, **strict TypeScript**, **Clerk**, **Convex**, **Tailwind CSS v4**, and **self-hosted n8n (Docker Compose)**. Built for the Fluence International, Inc. full-stack developer take-home assignment.
+LendLoop is a neighborhood tool-lending board built with **Next.js 16 (App Router)**, **React 19**, **strict TypeScript**, **Clerk**, **Convex**, **Tailwind CSS v4**, and **n8n Cloud** (with an optional self-hosted **Docker Compose** stack). Built for the Fluence International, Inc. full-stack developer take-home assignment.
 
 ---
 
@@ -90,7 +90,7 @@ pnpm test:e2e    # Playwright E2E (requires CLERK_SECRET_KEY in .env.local)
 ---
 
 ## What Changes for Production
-See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the concise production checklist (persistent HTTPS n8n host replacing `ngrok`, Clerk production instance & MFA, real email/SMS adapter + opt-in preferences, external log/error alerting on `dead_letter`, CSP headers, backups, and secret rotation).
+See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the concise production checklist (dedicated self-hosted or managed production n8n instance with PostgreSQL, Clerk production instance & MFA, real email/SMS adapter + opt-in preferences, external log/error alerting on `dead_letter`, CSP headers, backups, and secret rotation).
 
 ## Contributing & Security
 - See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, invariants, PR checklist, and Conventional Commit guidelines.
