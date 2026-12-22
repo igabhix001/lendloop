@@ -5,7 +5,7 @@
 LendLoop is a neighborhood tool-lending board built for the Fluence International, Inc. full-stack developer take-home assignment ([Remotive #2091165](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165)).
 
 - **Repository:** https://github.com/igabhix001/lendloop
-- **Live Demo (Vercel Hobby):** Project `lendloop` is linked to `main` (`prj_aATRFcYo2wJ3oUxyGm0oys1U5ppm`); public URL activates once `CLERK_SECRET_KEY` is added in Vercel Environment Variables.
+- **Live Demo (Vercel Hobby):** https://lendloop-opal.vercel.app (publicly accessible, backed by Convex dev + live n8n Cloud)
 - **Stack:** Next.js 16 (App Router, `src/proxy.ts`), React 19, strict TypeScript, Clerk, Convex, Tailwind CSS v4, **n8n Cloud** (plus optional self-hosted Docker Compose + Caddy webhook proxy), Vitest/`convex-test`, Playwright, GitHub Actions.
 
 ---

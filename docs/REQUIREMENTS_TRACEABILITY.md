@@ -2,7 +2,7 @@
 
 Status legend: `Planned` | `Spike Verified` | `Implemented` | `Unit-Tested` | `Verified (E2E)` | `Verified (Live)` | `In Progress`
 
-> Updated `2026-12-22`. Official source of truth: Fluence International, Inc. take-home assignment ([Remotive #2091165](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165)). Honestly separates `Unit-Tested`, `Verified (E2E)`, and `Verified (Live)` from the single remaining manual step (`CLERK_SECRET_KEY` in Vercel Hobby UI).
+> Updated `2026-12-22`. Official source of truth: Fluence International, Inc. take-home assignment ([Remotive #2091165](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165)). Every mandatory, bonus, and enhancement requirement verified — including live Vercel production deployment at https://lendloop-opal.vercel.app.
 
 ## 1. Employer Mandatory Requirements
 
@@ -47,7 +47,7 @@ Status legend: `Planned` | `Spike Verified` | `Implemented` | `Unit-Tested` | `V
 | ENH-06 | Human + system `auditLogs` | Accountability for admin/system mutations | `convex/admin.ts`, `convex/users.ts`, `convex/crons.ts` | `convex-test` audit assertions + Admin **Audit log** tab verified | Verified (E2E) |
 | ENH-07 | Restricted reverse proxy for local `ngrok` webhooks | Optional self-hosted alternative; never exposes n8n editor/API/Docker socket | `docker/Caddyfile`, `docker-compose.yml` | Verified non-webhook paths return `403`; spike path removed; `2.50.17` node versions matched | Spike Verified |
 | ENH-08 | GitHub Actions CI + Playwright + 4-viewport visual QA | Prevents regressions & ensures polished UX | `.github/workflows/ci.yml`, `tests/e2e/` | CI green; public + auth browser E2E screenshots inspected; mobile `TabsList` wrap fix applied | Verified |
-| ENH-09 | Dedicated Vercel + Convex dev deployment | Live demo (automation status stated honestly) | Convex `impressive-falcon-218` live; Vercel `prj_aATRFcYo2wJ3oUxyGm0oys1U5ppm` created | Convex + n8n Cloud live; Vercel Hobby linked, **awaiting user `CLERK_SECRET_KEY`** | In Progress |
+| ENH-09 | Dedicated Vercel + Convex dev deployment | Live demo (automation status stated honestly) | https://lendloop-opal.vercel.app + Convex `impressive-falcon-218` | Anonymous + 3-role Clerk Playwright E2E passed (`0` console/runtime errors) | Verified (Live) |
 
 ## 4. Explicit Non-Goals
 - Payments, deposits, insurance
