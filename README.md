@@ -1,8 +1,10 @@
-<p>
+<p align="center">
   <img src="logo.svg" alt="LendLoop" width="220" />
 </p>
 
-> *Borrow what you need. Lend what you don't.*
+<p align="center">
+  <strong>Borrow what you need. Lend what you don't.</strong>
+</p>
 
 LendLoop is a neighborhood tool-lending board built for the Fluence International, Inc. full-stack developer take-home assignment ([Remotive #2091165](https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165)).
 
