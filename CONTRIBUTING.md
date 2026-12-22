@@ -12,7 +12,9 @@ Thank you for contributing to LendLoop. This guide keeps the codebase clean, sec
 3. **Configure environment files:**
    - Copy `.env.example` to `.env.local` (Next.js) and, if running local Docker Compose, `.env`.
    - Never commit `.env`, `.env.local`, real API keys, JWTs, or exported n8n credentials.
-4. **Push Convex schema & seed synthetic data:**
+4. **Configure Clerk JWT & Convex env, then push schema & seed:**
+   - In Clerk Dashboard, create a **JWT template named `convex`** (see [`convex/auth.config.ts`](convex/auth.config.ts)).
+   - Set the Convex environment variables with `npx convex env set` as shown in [`README.md`](README.md#3-configure-clerk-jwt-convex-env-vars-schema--seed-data).
    ```bash
    npx convex dev --once --typecheck=enable
    npx convex run seed:seedSyntheticData

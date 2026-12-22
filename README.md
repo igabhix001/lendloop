@@ -16,7 +16,7 @@ LendLoop is a neighborhood tool-lending board built for the Fluence Internationa
 | :---: | :---: |
 | ![LendLoop landing page](docs/screenshots/landing-desktop.png) | ![Sign in](docs/screenshots/sign-in.png) |
 
-| Authenticated browse (custom SVG tool artwork + `/` shortcut) | Admin console (desktop + mobile cards) |
+| Authenticated browse (real WebP tool photography + `/` shortcut) | Admin console (desktop + mobile cards) |
 | :---: | :---: |
 | ![Browse tools](docs/screenshots/browse-tools.png) | ![Admin console](docs/screenshots/admin-console.png) |
 
@@ -55,7 +55,7 @@ flowchart LR
     N8N -->|"Signed POST (HMAC v1, Secret B)"| Convex
 ```
 
-Detailed design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/adr/](docs/adr/) · [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+Detailed design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SECURITY.md](docs/SECURITY.md) · [docs/adr/](docs/adr/) · [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) · [docs/DESIGN_RESEARCH.md](docs/DESIGN_RESEARCH.md) · [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md).
 
 ---
 
@@ -83,8 +83,16 @@ Copy [`.env.example`](.env.example) to `.env.local` (Next.js) and, if running lo
 | Convex env | `N8N_TO_CONVEX_WEBHOOK_SECRET` | Separate random ≥32-char secret (n8n → Convex) |
 | `.env` (Docker Compose only) | `N8N_ENCRYPTION_KEY`, `N8N_RUNNERS_AUTH_TOKEN`, `GENERIC_TIMEZONE` | Local self-hosted n8n runtime |
 
-### 3. Push Convex Schema & Seed Synthetic Data
+### 3. Configure Clerk JWT, Convex Env Vars, Schema & Seed Data
+In your Clerk Dashboard, create a **JWT template named `convex`** (matching `applicationID: "convex"` in [convex/auth.config.ts](convex/auth.config.ts)). Then set the required Convex environment variables (use two distinct random ≥32-char secrets, e.g., `openssl rand -hex 32`):
+
 ```bash
+npx convex env set CLERK_JWT_ISSUER_DOMAIN "https://<your-clerk-frontend-api>.clerk.accounts.dev"
+npx convex env set APP_TIMEZONE "UTC"
+npx convex env set N8N_WEBHOOK_URL "https://<your-proxy-or-n8n-host>/webhook/lendloop-request-event"
+npx convex env set CONVEX_TO_N8N_WEBHOOK_SECRET "<generate-32-byte-hex>"
+npx convex env set N8N_TO_CONVEX_WEBHOOK_SECRET "<generate-32-byte-hex>"
+
 npx convex dev --once --typecheck=enable
 npx convex run seed:seedSyntheticData
 ```
@@ -145,12 +153,12 @@ Reviewers can exercise the full app safely with their own Clerk/Convex dev accou
 - See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for what changes in production (dedicated self-hosted/managed n8n with PostgreSQL, Clerk production domain & MFA, real email/SMS adapter + opt-in consent, >100 overdue cursor pagination loop, CSP headers, backups, and secret rotation).
 - **Known dev limitations:**
   - The `lendloop-dev.app.n8n.cloud` instance runs on a **14-day trial**; sanitized exports and `docker-compose.yml` are committed for long-term reproducibility.
-  - The Clerk dev instance currently requires `phone_number` alongside email on public self-sign-up (can be switched to email-only in Clerk Dashboard for lower reviewer friction).
   - Default Clerk JWT templates may omit `name`, displaying `"Neighbor"` until a display name claim is configured.
 
 ---
 
-## Contributing & Security
+## Contributing, Security & License
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — setup, invariants, PR checklist, Conventional Commits.
 - [SECURITY.md](SECURITY.md) — vulnerability reporting policy and security scope.
+- [LICENSE](LICENSE) — MIT License.
