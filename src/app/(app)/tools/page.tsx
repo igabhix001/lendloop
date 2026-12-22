@@ -194,18 +194,15 @@ export default function BrowseToolsPage() {
       </div>
 
       {data === undefined ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="space-y-4 rounded-2xl p-5">
-              <div className="flex items-start gap-3">
-                <Skeleton className="h-11 w-11 rounded-xl" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
+            <Card key={i} className="overflow-hidden rounded-2xl p-0">
+              <Skeleton className="aspect-[16/10] w-full rounded-none" />
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="h-8 w-full" />
               </div>
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-9 w-full" />
             </Card>
           ))}
         </div>
@@ -231,7 +228,7 @@ export default function BrowseToolsPage() {
           </Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredItems.map((tool, index) => (
             <motion.div
               key={tool._id}
@@ -244,81 +241,90 @@ export default function BrowseToolsPage() {
                 ease: MOTION_EASE,
               }}
             >
-              <SpotlightCard className="editorial-card flex h-full flex-col justify-between gap-4 rounded-2xl p-4 hover:-translate-y-0.5">
-                <div className="space-y-3.5">
-                  <ToolCategoryArtwork category={tool.category} name={tool.name} />
-
-                  <div className="min-w-0">
-                    <h2 className="truncate text-[0.96rem] font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
-                      {tool.name}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-                      {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
-                    </p>
-                  </div>
-
-                  <p className="line-clamp-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-                    {tool.description}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {tool.isParticipantOverdue ? (
-                      <Badge tone="rose">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-rose-ink)]" aria-hidden="true" />
-                        Overdue return
-                      </Badge>
-                    ) : tool.availabilityStatus === "available" ? (
-                      <Badge tone="sage">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-forest)]" aria-hidden="true" />
-                        Available today
-                      </Badge>
-                    ) : (
-                      <Badge tone="amber">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber-ink)]" aria-hidden="true" />
-                        Currently lent
-                      </Badge>
-                    )}
+              <SpotlightCard className="editorial-card group flex h-full flex-col justify-between overflow-hidden rounded-2xl p-0 hover:-translate-y-0.5">
+                <div>
+                  <ToolCategoryArtwork category={tool.category} name={tool.name}>
+                    <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                      {tool.isParticipantOverdue ? (
+                        <Badge tone="rose" className="border border-white/60 shadow-xs backdrop-blur-sm">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-rose-ink)]" aria-hidden="true" />
+                          Overdue return
+                        </Badge>
+                      ) : tool.availabilityStatus === "available" ? (
+                        <Badge tone="sage" className="border border-white/60 bg-[var(--color-surface)]/92 shadow-xs backdrop-blur-sm">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-forest)]" aria-hidden="true" />
+                          Available today
+                        </Badge>
+                      ) : (
+                        <Badge tone="amber" className="border border-white/60 bg-[var(--color-amber-bg)]/95 shadow-xs backdrop-blur-sm">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-amber-ink)]" aria-hidden="true" />
+                          Currently lent
+                        </Badge>
+                      )}
+                    </div>
 
                     {tool.ownerIsTrustedLender && (
-                      <Badge tone="sage">
-                        <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                        Trusted Lender
-                      </Badge>
+                      <div className="absolute right-3 top-3">
+                        <Badge tone="sage" className="border border-white/60 bg-[var(--color-surface)]/92 shadow-xs backdrop-blur-sm">
+                          <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                          Trusted
+                        </Badge>
+                      </div>
                     )}
-                  </div>
+                  </ToolCategoryArtwork>
 
-                  <div className="space-y-1 border-t border-[var(--color-border)]/70 pt-3 text-xs text-[var(--color-ink-muted)]">
-                    <p>
-                      Shared by{" "}
-                      <span className="font-medium text-[var(--color-ink)]">
-                        {tool.ownerDisplayName}
-                        {tool.isOwner ? " (you)" : ""}
-                      </span>
-                    </p>
-                    {tool.availabilityStatus === "currently_lent" && (
-                      <p className="tabular-nums">
-                        {tool.currentReturnDate
-                          ? `Current loan ends ${formatShortDate(tool.currentReturnDate)}`
-                          : "Check availability for future dates"}
+                  <div className="space-y-2.5 p-4 pb-3">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="truncate text-[0.98rem] font-semibold tracking-[-0.012em] text-[var(--color-ink)]">
+                          {tool.name}
+                        </h2>
+                        <span className="shrink-0 text-[11px] font-medium text-[var(--color-ink-muted)]">
+                          {CONDITION_LABELS[tool.condition]}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
+                        {CATEGORY_LABELS[tool.category]}
                       </p>
-                    )}
-                    {tool.bookedWindows.length > 0 && (
-                      <p className="flex items-center gap-1.5 tabular-nums">
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[var(--color-forest)]" aria-hidden="true" />
-                        <span>
-                          Booked:{" "}
-                          {tool.bookedWindows
-                            .slice(0, 2)
-                            .map((w) => `${formatShortDate(w.startDate)}–${formatShortDate(w.endDate)}`)
-                            .join(", ")}
-                          {tool.bookedWindows.length > 2 ? ` +${tool.bookedWindows.length - 2}` : ""}
+                    </div>
+
+                    <p className="line-clamp-2 text-[0.84rem] leading-relaxed text-[var(--color-ink-muted)]">
+                      {tool.description}
+                    </p>
+
+                    <div className="space-y-1 border-t border-[var(--color-border)]/70 pt-2.5 text-xs text-[var(--color-ink-muted)]">
+                      <p>
+                        Shared by{" "}
+                        <span className="font-medium text-[var(--color-ink)]">
+                          {tool.ownerDisplayName}
+                          {tool.isOwner ? " (you)" : ""}
                         </span>
                       </p>
-                    )}
+                      {tool.availabilityStatus === "currently_lent" && (
+                        <p className="tabular-nums">
+                          {tool.currentReturnDate
+                            ? `Current loan ends ${formatShortDate(tool.currentReturnDate)}`
+                            : "Check availability for future dates"}
+                        </p>
+                      )}
+                      {tool.bookedWindows.length > 0 && (
+                        <p className="flex items-center gap-1.5 tabular-nums">
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[var(--color-forest)]" aria-hidden="true" />
+                          <span>
+                            Booked:{" "}
+                            {tool.bookedWindows
+                              .slice(0, 2)
+                              .map((w) => `${formatShortDate(w.startDate)}–${formatShortDate(w.endDate)}`)
+                              .join(", ")}
+                            {tool.bookedWindows.length > 2 ? ` +${tool.bookedWindows.length - 2}` : ""}
+                          </span>
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div>
+                <div className="px-4 pb-4 pt-1">
                   {tool.isOwner ? (
                     <Button variant="outline" size="sm" className="w-full" disabled>
                       Your listing

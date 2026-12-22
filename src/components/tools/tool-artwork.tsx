@@ -1,118 +1,85 @@
 "use client";
 
-import {
-  CalendarBlank,
-  CookingPot,
-  Drop,
-  Hammer,
-  Scissors,
-  Screwdriver,
-  Table,
-  Tent,
-  Toolbox,
-  Wrench,
-} from "@phosphor-icons/react";
+import Image from "next/image";
 import type { ToolCategory } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
-const ARTWORK_STYLE: Record<ToolCategory, { bg: string; color: string; dot: string }> = {
-  power_tools: { bg: "bg-[#e7efe5]", color: "text-[#173f35]", dot: "#173f35" },
-  garden: { bg: "bg-[#e0ebdd]", color: "text-[#173f35]", dot: "#173f35" },
-  kitchen: { bg: "bg-[#faf0d9]", color: "text-[#6e4e05]", dot: "#6e4e05" },
-  camping: { bg: "bg-[#e2ece7]", color: "text-[#173f35]", dot: "#173f35" },
-  hand_tools: { bg: "bg-[#f0ebe1]", color: "text-[#3a362d]", dot: "#4a4236" },
-  automotive: { bg: "bg-[#e6eceb]", color: "text-[#1d3c39]", dot: "#1d3c39" },
-  events: { bg: "bg-[#faf1dd]", color: "text-[#6f4a07]", dot: "#6f4a07" },
-  other: { bg: "bg-[#ecefe9]", color: "text-[#3e4842]", dot: "#3e4842" },
-};
-
-function renderPhosphorTool(category: ToolCategory, name?: string) {
+/**
+ * Resolves an illustrative, locally optimized editorial WebP photograph
+ * strictly from public { category, name } fields.
+ * Never claims to depict a specific user-submitted item's physical condition.
+ */
+export function resolveToolPhoto(category: ToolCategory, name?: string): string {
   const n = name?.toLowerCase() ?? "";
-  const props = { size: 52, weight: "duotone" as const };
-
-  if (n.includes("washer") || n.includes("pressure") || n.includes("sprayer")) {
-    return <Drop {...props} />;
+  if (n.includes("torque") || n.includes("wrench")) return "/images/tools/torque-wrench.webp";
+  if (n.includes("tent")) return "/images/tools/dome-tent.webp";
+  if (n.includes("table") || n.includes("banquet")) return "/images/tools/banquet-table.webp";
+  if (n.includes("washer") || n.includes("pressure")) return "/images/tools/pressure-washer.webp";
+  if (n.includes("jigsaw")) return "/images/tools/cordless-jigsaw.webp";
+  if (n.includes("sander")) return "/images/tools/orbital-sander.webp";
+  if (n.includes("drill")) return "/images/tools/hammer-drill.webp";
+  if (n.includes("socket") || n.includes("hex")) return "/images/tools/hex-socket-kit.webp";
+  if (n.includes("shear") || n.includes("trimmer") || n.includes("garden")) {
+    return "/images/story-garden.webp";
   }
-  if (n.includes("drill") || n.includes("jigsaw") || n.includes("saw") || n.includes("sander")) {
-    return <Screwdriver {...props} />;
-  }
-  if (n.includes("wrench") || n.includes("ratchet")) {
-    return <Wrench {...props} />;
-  }
-  if (n.includes("socket") || n.includes("hex") || n.includes("kit")) {
-    return <Toolbox {...props} />;
-  }
-  if (n.includes("shear") || n.includes("trimmer") || n.includes("prun")) {
-    return <Scissors {...props} />;
-  }
-  if (n.includes("oven") || n.includes("pot") || n.includes("pan")) {
-    return <CookingPot {...props} />;
-  }
-  if (n.includes("tent") || n.includes("camp")) {
-    return <Tent {...props} />;
-  }
-  if (n.includes("table") || n.includes("bench")) {
-    return <Table {...props} />;
-  }
-  if (n.includes("hammer") || n.includes("mallet")) {
-    return <Hammer {...props} />;
+  if (n.includes("oven") || n.includes("pot") || n.includes("dutch")) {
+    return "/images/story-kitchen.webp";
   }
 
   switch (category) {
     case "power_tools":
-      return <Screwdriver {...props} />;
+      return "/images/tools/hammer-drill.webp";
     case "garden":
-      return <Scissors {...props} />;
+      return "/images/story-garden.webp";
     case "kitchen":
-      return <CookingPot {...props} />;
+      return "/images/story-kitchen.webp";
     case "camping":
-      return <Tent {...props} />;
-    case "hand_tools":
-      return <Toolbox {...props} />;
+      return "/images/tools/dome-tent.webp";
     case "automotive":
-      return <Wrench {...props} />;
+      return "/images/tools/torque-wrench.webp";
     case "events":
-      return <CalendarBlank {...props} />;
+      return "/images/tools/banquet-table.webp";
     default:
-      return <Hammer {...props} />;
+      return "/images/story-repair.webp";
   }
 }
 
 /**
- * Displays real designer-crafted Phosphor Icons (MIT license, duotone weight)
- * inside a subtle blueprint dot-grid header frame — zero hand-coded SVG blobs.
+ * Full-bleed Airbnb / Library-of-Things style photo header for /tools cards.
+ * Uses Next.js <Image> AVIF/WebP optimization and subtle hover scale.
  */
 export function ToolCategoryArtwork({
   category,
   name,
   className,
+  children,
 }: {
   category: ToolCategory;
   name?: string;
   className?: string;
+  children?: React.ReactNode;
 }) {
-  const style = ARTWORK_STYLE[category];
+  const src = resolveToolPhoto(category, name);
   return (
     <div
-      aria-hidden="true"
       className={cn(
-        "relative flex h-28 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--color-border)]/75",
-        style.bg,
+        "relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-surface-warm)]",
         className,
       )}
-      style={{
-        backgroundImage: `radial-gradient(${style.dot}22 1px, transparent 1px)`,
-        backgroundSize: "14px 14px",
-      }}
     >
-      <span
-        className={cn(
-          "inline-flex h-[72px] w-[72px] items-center justify-center rounded-2xl border border-white/75 bg-white/75 shadow-[0_6px_18px_-8px_rgb(23_63_53/0.2)] backdrop-blur-[2px]",
-          style.color,
-        )}
-      >
-        {renderPhosphorTool(category, name)}
-      </span>
+      <Image
+        src={src}
+        alt={`Illustrative ${name ?? category} photo`}
+        fill
+        loading="lazy"
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#102620]/30 to-transparent"
+      />
+      {children}
     </div>
   );
 }
