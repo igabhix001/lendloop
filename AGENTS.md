@@ -1,11 +1,11 @@
 # AGENTS.md — LendLoop Project Engineering Instructions
 
-Persistent rules and context for coding agents working in `d:\lendloop`.
+Persistent rules and context for coding agents working in this repository.
 
-## 1. Project Identity & Current Gate
+## 1. Project Identity & Status
 - **Product:** LendLoop — neighborhood tool-lending board with n8n automation (Fluence International, Inc. take-home assignment).
 - **Source of truth:** `docs/REQUIREMENTS.md` and `docs/REQUIREMENTS_TRACEABILITY.md` (official brief separated from enhancements/non-goals).
-- **Current gate:** Conditional approval review updates + early integration spike + Phase 2 UX research. **Do not start full feature implementation until the consolidated review package is approved.**
+- **Status:** Release-acceptance complete — full app, live Convex + n8n Cloud integration, real Clerk-authenticated browser E2E, fresh-clone check, and CI green. Temporary spike artifacts removed.
 
 ## 2. Verified Stack & Environment Facts (`2026-12-21`)
 - **Tooling:** `Node v22.14.0`, `pnpm 11.25.0`, `git 2.53.0`, `gh` logged in (`igabhix001`), `Docker 29.8.2`, `Compose v5.6.0`, `ngrok 3.39.11`.
@@ -14,7 +14,7 @@ Persistent rules and context for coding agents working in `d:\lendloop`.
 - **Clerk:** Dedicated dev app `app_3NnBQckPl2SwpCk0VC0qDHZpkld` (`LendLoop`), dev instance `ins_3NnBQcS8HgcFvpCR2ET9SYidLP9`. Never print `CLERK_SECRET_KEY` or JWTs.
 - **Convex:** CLI `1.52.0` authenticated locally. Create/use dedicated `lendloop` project only. Never touch unrelated projects.
 - **n8n:** Pinned Docker tags `n8nio/n8n:2.50.17` and `n8nio/runners:2.50.17`. Always follow the installed `n8n-skills` routing protocol (`PROTOCOL.md`) and relevant n8n skills before creating/updating workflows. In n8n 2.x, `N8N_BLOCK_ENV_ACCESS_IN_NODE=true` by default — keep it enabled.
-- **Vercel:** Connected (`igabhix001`, Hobby plan). Do not touch unrelated projects; create `lendloop` only in Phase 10.
+- **Vercel:** Connected (`igabhix001`, Hobby plan). Dedicated `lendloop` project (`prj_aATRFcYo2wJ3oUxyGm0oys1U5ppm`) created and linked to `main`; never touch unrelated projects.
 
 ## 3. Non-Negotiable Domain, Security & Architecture Invariants
 1. **Convex is the authorization source of truth.** UI waits for `useConvexAuth()`. Use `identity.tokenIdentifier` as the authoritative user key. Every non-public query/mutation calls `requireUser(ctx)` or `requireAdmin(ctx)`.
@@ -35,7 +35,7 @@ Persistent rules and context for coding agents working in `d:\lendloop`.
 10. **Tunnel isolation:** `ngrok` exposes ONLY the restricted proxy route for exact `POST /webhook/lendloop-request-event` (`lendloop-spike-echo` removed post-spike) — never the n8n editor, REST API, MCP endpoint, or Docker socket.
 11. **Zero secrets in repo/exports & no paid resources without explicit approval.**
 
-## 4. Planned Repository Structure
+## 4. Repository Structure
 ```text
 src/app/               # /, /tools, /my-listings, /my-requests, /incoming, /admin, /sign-in, /sign-up
 src/components/        # ui/, layout/, catalog/, tools/, loans/, admin/
@@ -49,7 +49,7 @@ docs/                  # Requirements, traceability, architecture, ADRs, securit
 tests/                 # Vitest (convex-test + HMAC vectors) + Playwright E2E
 ```
 
-## 5. Planned Verification Commands
+## 5. Verification Commands
 - `pnpm lint` | `pnpm typecheck` | `pnpm test` | `pnpm test:e2e` | `pnpm build`
 - `docker compose up -d` | `npx convex dev`
 - Always inspect real output before marking a step done.

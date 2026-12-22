@@ -241,7 +241,7 @@
     "Expand overdue items": { "main": [[{ "node": "Sign claim HMAC v1", "type": "main", "index": 0 }]] },
     "Sign claim HMAC v1": { "main": [[{ "node": "Claim reminder atomically", "type": "main", "index": 0 }]] },
     "Claim reminder atomically": { "main": [[{ "node": "Claim won", "type": "main", "index": 0 }]] },
-    "Claim won": { "main": [[{ "node": "Prepare reminder result", "type": "main", "index": 0 }], []] },
+    "Claim won": { "main": [[{ "node": "Prepare reminder result", "type": "main", "index": 0 }]] },
     "Prepare reminder result": { "main": [[{ "node": "Sign result HMAC v1", "type": "main", "index": 0 }]] },
     "Sign result HMAC v1": { "main": [[{ "node": "Write reminder result to Convex", "type": "main", "index": 0 }]] }
   },
