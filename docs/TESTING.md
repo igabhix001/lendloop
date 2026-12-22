@@ -29,4 +29,6 @@
 ## 3. Frontend Design Sprint Verification (`frontend-polish`)
 - **8-Viewport Responsive Matrix (`320`, `390`, `640`, `768`, `1024`, `1280`, `1440`, `1920px`):** `0` horizontal overflow across `/`, `/tools`, and `/admin`; `0` console errors; `/` keyboard search shortcut verified (`slashShortcutFocused: true`); `/opengraph-image` HTTP `200`.
 - **Reduced-Motion Accessibility:** `0` dimmed/hidden elements (`lowOpacity: 0`) under `reducedMotion: "reduce"` after switching `motion-primitives.tsx` to SSR-safe `opacity: 1` transform reveals.
+- **Clerk Email-Only Sign-Up Verified (`2026-12-23`):** Live Clerk MCP `get_instance_config` (`config_version: v1_6fefb103`) confirmed `auth_phone.required_for_sign_up: false` and `auth_email.required_for_sign_up: true` (`email_code`).
+- **Role Screenshots Refreshed (`2026-12-23`):** Captured redesigned `lender-incoming.png`, `lender-listings.png`, and `borrower-requests.png` via Clerk `create_test_session` (`0` console/runtime errors) for the README showcase.
 - **Lighthouse Mobile Audit (`http://localhost:3005/`):** **Accessibility `96`**, **SEO `100`**, **CLS `0`**, **Best Practices `79`** (Clerk dev-mode third-party cookie), **Performance `62`** (`FCP 2.1s`, `LCP 5.8s`, `TBT 560ms` — dominated by `1,960 ms` Clerk dev-browser bounce on `localhost`, not app assets).

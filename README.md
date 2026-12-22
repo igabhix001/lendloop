@@ -16,17 +16,21 @@ LendLoop is a neighborhood tool-lending board built for the Fluence Internationa
 
 ## Screenshots
 
-| Public landing (exact `{ name, category }` catalog) | Branded sign-in (Clerk) |
+| Public landing (exact `{ name, category }` catalog) | Branded sign-in (Clerk email-only) |
 | :---: | :---: |
 | ![LendLoop landing page](docs/screenshots/landing-desktop.png) | ![Sign in](docs/screenshots/sign-in.png) |
 
-| Authenticated browse (real WebP tool photography + `/` shortcut) | Admin console (desktop + mobile cards) |
+| Authenticated browse (real WebP tool photography + `/` shortcut) | Lender — My listings (inventory, edit/delete guards) |
 | :---: | :---: |
-| ![Browse tools](docs/screenshots/browse-tools.png) | ![Admin console](docs/screenshots/admin-console.png) |
+| ![Browse tools](docs/screenshots/browse-tools.png) | ![Lender my listings](docs/screenshots/lender-listings.png) |
 
-| Mobile admin (`390px` wrapped tabs + card stack) | Borrower requests + live n8n timeline |
+| Lender — Incoming requests (`Starts Jan 12` guard + live n8n) | Borrower — My requests (approved + live n8n timeline) |
 | :---: | :---: |
-| ![Mobile admin](docs/screenshots/mobile-admin.png) | ![Borrower requests](docs/screenshots/borrower-requests.png) |
+| ![Lender incoming requests](docs/screenshots/lender-incoming.png) | ![Borrower requests](docs/screenshots/borrower-requests.png) |
+
+| Admin console (desktop RBAC, overdue alerts, audit) | Mobile admin (`390px` wrapped tabs + card stack) |
+| :---: | :---: |
+| ![Admin console](docs/screenshots/admin-console.png) | ![Mobile admin](docs/screenshots/mobile-admin.png) |
 
 ---
 
