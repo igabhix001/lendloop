@@ -40,6 +40,5 @@ Created specifically for LendLoop's warm organic design system (`#F8F6EF` ivory,
 | :--- | :--- | :--- | :--- |
 | `Plus Jakarta Sans`, `Fraunces`, `JetBrains Mono` | Google Fonts via `next/font/google` (self-hosted at build) | SIL Open Font License 1.1 | No |
 | UI Icons (`lucide-react@1.94.0`) | https://lucide.dev/ | ISC | No |
-| Handcrafted Duotone Tool Icons (`@phosphor-icons/react@2.1.10`) | https://phosphoricons.com/ | MIT | No |
 | Motion Runtime (`motion@15.0.3`) | https://motion.dev/ | MIT | No |
 | Headless UI (`@radix-ui/*`) | https://www.radix-ui.com/ | MIT | No |
