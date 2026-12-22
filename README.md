@@ -12,13 +12,17 @@ LendLoop is a neighborhood tool-lending board built for the Fluence Internationa
 
 ## Screenshots
 
-| Public landing (exact `{ name, category }` catalog) | Authenticated browse & availability |
+| Public landing (exact `{ name, category }` catalog) | Branded sign-in (Clerk) |
 | :---: | :---: |
-| ![LendLoop landing page](docs/screenshots/landing-desktop.png) | ![Browse tools](docs/screenshots/browse-tools.png) |
+| ![LendLoop landing page](docs/screenshots/landing-desktop.png) | ![Sign in](docs/screenshots/sign-in.png) |
 
-| Borrower requests + live n8n activity timeline | Admin console (RBAC-enforced) |
+| Authenticated browse (custom SVG tool artwork + `/` shortcut) | Admin console (desktop + mobile cards) |
 | :---: | :---: |
-| ![Borrower requests](docs/screenshots/borrower-requests.png) | ![Admin console](docs/screenshots/admin-console.png) |
+| ![Browse tools](docs/screenshots/browse-tools.png) | ![Admin console](docs/screenshots/admin-console.png) |
+
+| Mobile admin (`390px` wrapped tabs + card stack) | Borrower requests + live n8n timeline |
+| :---: | :---: |
+| ![Mobile admin](docs/screenshots/mobile-admin.png) | ![Borrower requests](docs/screenshots/borrower-requests.png) |
 
 ---
 
@@ -143,7 +147,6 @@ Reviewers can exercise the full app safely with their own Clerk/Convex dev accou
   - The `lendloop-dev.app.n8n.cloud` instance runs on a **14-day trial**; sanitized exports and `docker-compose.yml` are committed for long-term reproducibility.
   - The Clerk dev instance currently requires `phone_number` alongside email on public self-sign-up (can be switched to email-only in Clerk Dashboard for lower reviewer friction).
   - Default Clerk JWT templates may omit `name`, displaying `"Neighbor"` until a display name claim is configured.
-  - `logo.svg` closely echoes Library of Things' offset-box placard style; consider refining proportions/typography before broad public use.
 
 ---
 
