@@ -1,30 +1,37 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #faf8f3;
+  --color-canvas: #f8f6ef;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f2efe7;
-  --color-border: #d8dfd9;
-  --color-border-strong: #68786e;
-  --color-ink: #17211b;
-  --color-ink-muted: #4c5951;
-  --color-forest: #1f4d36;
-  --color-forest-hover: #173c29;
-  --color-forest-deep: #132a1e;
-  --color-footer-ink: #f3f1ea;
+  --color-surface-subtle: #eff1ea;
+  --color-surface-warm: #f2eee3;
+  --color-border: #d7ded4;
+  --color-border-strong: #617165;
+  --color-ink: #1a241e;
+  --color-ink-muted: #4a574f;
+  --color-forest: #173f35;
+  --color-forest-hover: #113028;
+  --color-forest-deep: #102620;
+  --color-sage: #dce8d6;
+  --color-honey: #ebc76b;
+  --color-honey-ink: #6e4e05;
+  --color-footer-ink: #f4f2ea;
 
-  --color-sage-bg: #e6f2ea;
-  --color-sage-ink: #194530;
-  --color-amber-bg: #fef3dc;
-  --color-amber-ink: #7c4308;
-  --color-rose-bg: #fbeaea;
-  --color-rose-ink: #8f1d2c;
-  --color-stone-bg: #eeece6;
-  --color-stone-ink: #3f4a44;
+  --color-sage-bg: #e2ede0;
+  --color-sage-ink: #173f35;
+  --color-amber-bg: #fcf1d4;
+  --color-amber-ink: #6f4405;
+  --color-rose-bg: #fae9e8;
+  --color-rose-ink: #8b1e29;
+  --color-stone-bg: #eceae3;
+  --color-stone-ink: #3e4842;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --shadow-soft: 0 1px 2px rgb(23 63 53 / 0.04), 0 8px 24px -12px rgb(23 63 53 / 0.08);
+  --shadow-elevated: 0 2px 6px rgb(23 63 53 / 0.06), 0 18px 40px -14px rgb(23 63 53 / 0.16);
 }
 
 @layer base {
@@ -33,6 +40,8 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -44,13 +53,92 @@
     outline: 2px solid var(--color-forest);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background-color: var(--color-sage);
+    color: var(--color-ink);
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+.editorial-card {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Tactile editorial print texture (anti-sterile-AI-canvas craft from frontend-design) */
+.paper-grain::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Magic UI-inspired warm specular sheen on hero eyebrow pill */
+@keyframes lendloop-sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  55%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+.lendloop-shiny-badge::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(235 199 107 / 0.28),
+    transparent
+  );
+  animation: lendloop-sheen 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* React Bits / Aceternity-inspired subtle sage pointer spotlight */
+.lendloop-spotlight::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(23 63 53 / 0.055),
+    transparent 70%
+  );
+}
+
+.lendloop-spotlight:hover::before {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lendloop-shiny-badge::after {
+    animation: none;
+    display: none;
+  }
+  .lendloop-spotlight::before {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

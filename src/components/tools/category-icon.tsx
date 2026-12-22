@@ -23,6 +23,21 @@ const CATEGORY_ICONS: Record<ToolCategory, LucideIcon> = {
   other: Wrench,
 };
 
+const CATEGORY_TINTS: Record<ToolCategory, string> = {
+  power_tools: "bg-[#e3ede0] text-[#173f35] border-[#c6dac2]",
+  garden: "bg-[#dce8d6] text-[#173f35] border-[#bfd3b6]",
+  kitchen: "bg-[#faf0d7] text-[#6e4e05] border-[#e8d5a2]",
+  camping: "bg-[#e2ebe6] text-[#173f35] border-[#c5d7cd]",
+  hand_tools: "bg-[#efeae0] text-[#3a362d] border-[#dcd3c2]",
+  automotive: "bg-[#e7eceb] text-[#223c3a] border-[#ccd6d4]",
+  events: "bg-[#fbf1d9] text-[#6f4a07] border-[#ead7a6]",
+  other: "bg-[#eef0ea] text-[#3e4842] border-[#d3d9d0]",
+};
+
+/**
+ * Renders the user's exact LendLoop offset-placard logo.svg geometry,
+ * harmonized for light ivory and dark forest backgrounds.
+ */
 export function LendLoopWordmark({
   tone = "light",
   className,
@@ -30,9 +45,9 @@ export function LendLoopWordmark({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const shadowFill = tone === "dark" ? "var(--color-forest)" : "var(--color-ink)";
-  const cardFill = tone === "dark" ? "var(--color-canvas)" : "var(--color-surface)";
-  const inkFill = tone === "dark" ? "var(--color-forest-deep)" : "var(--color-ink)";
+  const shadowFill = tone === "dark" ? "#ebc76b" : "#173f35";
+  const cardFill = tone === "dark" ? "#f8f6ef" : "#ffffff";
+  const inkFill = tone === "dark" ? "#102620" : "#1a241e";
 
   return (
     <svg
@@ -40,10 +55,18 @@ export function LendLoopWordmark({
       viewBox="0 0 258 78"
       role="img"
       aria-label="LendLoop"
-      className={cn("h-9 w-auto shrink-0", className)}
+      className={cn("h-9 w-auto shrink-0 sm:h-10", className)}
     >
       <rect y="11" width="246" height="66" fill={shadowFill} />
-      <rect x="13" y="2.5" width="243" height="61" fill={cardFill} stroke={inkFill} strokeWidth="4.5" />
+      <rect
+        x="13"
+        y="2.5"
+        width="243"
+        height="61"
+        fill={cardFill}
+        stroke={inkFill}
+        strokeWidth="4.5"
+      />
       <g
         fill={inkFill}
         transform="translate(134.5 33) scale(0.9) translate(-134.5 -33) translate(27 47)"
@@ -61,23 +84,24 @@ export function LendLoopWordmark({
   );
 }
 
-export function LendLoopMark({ className }: { className?: string }) {
+export function LendLoopLogoMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-forest)] text-[var(--color-canvas)]",
+        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--color-ink)] bg-[var(--color-surface)] shadow-[3px_3px_0_0_var(--color-forest)]",
         className,
       )}
     >
-      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 12a5 5 0 0 1 8.5-3.5L17 10" />
-        <path d="M17 6v4h-4" />
-        <path d="M17 12a5 5 0 0 1-8.5 3.5L7 14" />
-        <path d="M7 18v-4h4" />
-      </svg>
+      <span className="font-sans text-[11px] font-extrabold tracking-tight text-[var(--color-ink)]">
+        LL
+      </span>
     </span>
   );
+}
+
+export function LendLoopMark({ className }: { className?: string }) {
+  return <LendLoopLogoMark className={className} />;
 }
 
 export function CategoryIconTile({
@@ -85,18 +109,41 @@ export function CategoryIconTile({
   size = "md",
 }: {
   category: ToolCategory;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }) {
   const Icon = CATEGORY_ICONS[category];
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-forest)]",
-        size === "sm" ? "h-9 w-9" : "h-11 w-11",
+        "inline-flex shrink-0 items-center justify-center rounded-xl border",
+        CATEGORY_TINTS[category],
+        size === "sm" ? "h-9 w-9" : size === "lg" ? "h-12 w-12" : "h-11 w-11",
       )}
     >
-      <Icon className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} />
+      <Icon className={size === "sm" ? "h-4 w-4" : size === "lg" ? "h-5.5 w-5.5" : "h-5 w-5"} />
     </span>
+  );
+}
+
+export function EmptyShelfIllustration({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 120 84"
+      aria-hidden="true"
+      className={cn("mx-auto h-20 w-auto", className)}
+    >
+      <ellipse cx="60" cy="74" rx="44" ry="5" fill="#dce8d6" opacity="0.65" />
+      <rect x="20" y="54" width="80" height="7" rx="3.5" fill="#173f35" />
+      <rect x="26" y="61" width="6" height="10" rx="2" fill="#173f35" opacity="0.85" />
+      <rect x="88" y="61" width="6" height="10" rx="2" fill="#173f35" opacity="0.85" />
+      <rect x="28" y="34" width="20" height="20" rx="5" fill="#eff1ea" stroke="#617165" strokeWidth="1.5" />
+      <circle cx="38" cy="44" r="5" fill="none" stroke="#173f35" strokeWidth="1.8" strokeDasharray="20 8" strokeLinecap="round" />
+      <path d="M56 54V36c0-2.5 2-4.5 4.5-4.5h12c2.5 0 4.5 2 4.5 4.5v18" fill="#fcf1d4" stroke="#6e4e05" strokeWidth="1.5" />
+      <path d="M62 31.5V26c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v5.5" fill="none" stroke="#6e4e05" strokeWidth="1.5" />
+      <circle cx="91" cy="39" r="9" fill="#dce8d6" />
+      <path d="M91 54V39m0 0c-3.5 0-5.5-2.5-5.5-5.5 3.5 0 5.5 2 5.5 5.5zm0-2c3.5 0 5.5-2.5 5.5-5.5-3.5 0-5.5 2-5.5 5.5z" fill="none" stroke="#173f35" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
