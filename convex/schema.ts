@@ -172,19 +172,4 @@ export default defineSchema({
     timezone: v.string(),
     updatedAt: v.number(),
   }).index("by_key", ["key"]),
-
-  // Temporary spike tables retained strictly until live bidirectional n8n round-trip completes.
-  spikeReplayNonces: defineTable({
-    direction: v.literal("n8n_to_convex"),
-    requestId: v.string(),
-    expiresAt: v.number(),
-  })
-    .index("by_direction_and_request_id", ["direction", "requestId"])
-    .index("by_expires_at", ["expiresAt"]),
-
-  spikeEvents: defineTable({
-    eventId: v.string(),
-    summary: v.string(),
-    createdAt: v.number(),
-  }).index("by_event_id", ["eventId"]),
 });

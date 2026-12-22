@@ -8,7 +8,7 @@
 
 	@allowed_webhooks {
 		method POST
-		path /webhook/lendloop-request-event /webhook/lendloop-spike-echo
+		path /webhook/lendloop-request-event
 	}
 
 	handle @allowed_webhooks {
